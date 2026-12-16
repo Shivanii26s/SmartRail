@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRail - Railway Interlocking System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🚆 SmartRail</h1>
+        <p>Automated Railway Interlocking & Collision Prevention</p>
+        <span class="system-status" id="systemStatus">SYSTEM ONLINE</span>
+    </header>
+
+    <main>
+        <section class="dashboard">
+            <div class="stat">
+                <span>Active Trains</span>
+                <strong id="activeCount">2</strong>
+            </div>
+            <div class="stat">
+                <span>Junction Status</span>
+                <strong id="junctionStatus">FREE</strong>
+            </div>
+            <div class="stat">
+                <span>Collision Attempts</span>
+                <strong id="collisionCount">0</strong>
+            </div>
+            <div class="stat">
+                <span>Blocked Movements</span>
+                <strong id="blockedCount">0</strong>
+            </div>
+        </section>
+
+        <section class="panel risk-panel" id="riskPanel" data-risk="safe" aria-labelledby="riskHeading">
+            <div class="risk-header">
+                <div>
+                    <p class="eyebrow">LIVE INTERLOCKING ASSESSMENT</p>
+                    <h2 id="riskHeading">Collision-Risk Warning</h2>
+                </div>
+                <div class="safety-indicator" id="safetyIndicator" role="status" aria-live="polite">
+                    <span class="risk-icon" id="riskIcon" aria-hidden="true">✓</span>
+                    <span id="safetyStatus">SAFE</span>
+                </div>
+            </div>
+
+            <div class="risk-grid">
+                <article class="risk-card">
+                    <h3>Train A</h3>
+                    <dl>
+                        <div><dt>Position</dt><dd id="riskPositionA">S0 - WAITING</dd></div>
+                        <div><dt>Movement</dt><dd id="riskMovementA">Stopped</dd></div>
+                        <div><dt>Requested route</dt><dd id="riskRouteA">None</dd></div>
+                        <div><dt>Track occupancy</dt><dd id="riskOccupancyA">Track A — occupied</dd></div>
+                    </dl>
+                </article>
+                <article class="risk-card">
+                    <h3>Train B</h3>
+                    <dl>
+                        <div><dt>Position</dt><dd id="riskPositionB">S0 - WAITING</dd></div>
+                        <div><dt>Movement</dt><dd id="riskMovementB">Stopped</dd></div>
+                        <div><dt>Requested route</dt><dd id="riskRouteB">None</dd></div>
+                        <div><dt>Track occupancy</dt><dd id="riskOccupancyB">Track B — occupied</dd></div>
+                    </dl>
+                </article>
+                <article class="risk-card junction-risk-card">
+                    <h3>Protected Junction</h3>
+                    <dl>
+                        <div><dt>Junction status</dt><dd id="riskJunctionStatus">Free</dd></div>
+                        <div><dt>Collision risk</dt><dd id="collisionRisk">No conflict detected</dd></div>
+                    </dl>
+                </article>
+            </div>
+
+            <div class="risk-explanation" aria-live="polite">
+                <strong id="riskExplanationTitle">Safety decision</strong>
+                <p id="riskExplanation">No conflicting train movements detected. Both routes are clear.</p>
+            </div>
+            <div class="risk-recommendation">
+                <span>RECOMMENDED ACTION</span>
+                <p id="riskRecommendation">Normal simulated operation can continue.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Track Monitoring & Occupancy Sensors</h2>
+            <div class="track-grid">
+                <div class="track-card">
+                    <h3>Track A</h3>
+                    <p id="trackAStatus">OCCUPIED</p>
+                    <span id="sensorA" class="sensor occupied">● SENSOR ACTIVE</span>
+                </div>
+                <div class="track-card">
+                    <h3>Track B</h3>
+                    <p id="trackBStatus">OCCUPIED</p>
+                    <span id="sensorB" class="sensor occupied">● SENSOR ACTIVE</span>
+                </div>
+                <div class="track-card">
+                    <h3>Shared Junction</h3>
+                    <p id="junctionTrackStatus">FREE</p>
+                    <span id="junctionSensor" class="sensor free">● SENSOR CLEAR</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="diagram-heading">
+                <h2>Live Railway Track Diagram</h2>
+                <span class="diagram-legend"><i class="legend-dot occupied-dot"></i> Occupied <i class="legend-dot route-dot"></i> Reserved route</span>
+            </div>
+            <div class="railway" id="railwayDiagram" role="img" aria-label="Live top-down railway diagram for Train A and Train B">
+                <div class="junction-zone" id="junctionZone">
+                    <span class="junction" id="junctionDiagramLabel">JUNCTION · FREE</span>
+                </div>
+
+                <div class="track-lane lane-a" id="laneA">
+                    <span class="track-name">TRACK A</span>
+                    <div class="rail-line"></div>
+                    <div class="occupancy-highlight"></div>
+                    <div class="reserved-route" id="reservedRouteA"></div>
+                </div>
+                <div class="track-lane lane-b" id="laneB">
+                    <span class="track-name">TRACK B</span>
+                    <div class="rail-line"></div>
+                    <div class="occupancy-highlight"></div>
+                    <div class="reserved-route" id="reservedRouteB"></div>
+                </div>
+
+                <div class="signal-stand signal-stand-a" aria-label="Train A signal">
+                    <span class="signal-lamp" id="signalVisualA"></span>
+                    <span class="signal-caption" id="signalCaptionA">STOP</span>
+                </div>
+                <div class="signal-stand signal-stand-b" aria-label="Train B signal">
+                    <span class="signal-lamp" id="signalVisualB"></span>
+                    <span class="signal-caption" id="signalCaptionB">STOP</span>
+                </div>
+
+                <div class="train train-a" id="trainAVisual">🚆 A</div>
+                <div class="train train-b" id="trainBVisual">🚆 B</div>
+            </div>
+            <div class="track-labels">
+                <span>Station</span>
+                <span>Approach</span>
+                <span>Protected junction</span>
+                <span>Destination</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Train Control</h2>
+            <div class="train-controls">
+                <div class="train-card">
+                    <h3>Train A</h3>
+                    <p>Current State: <strong id="stateA">S0 - WAITING</strong></p>
+                    <p>Signal: <strong id="signalA" class="red">RED</strong></p>
+                    <button onclick="requestRoute('A')">Request Route</button>
+                    <button onclick="moveTrain('A')">Move Train</button>
+                </div>
+
+                <div class="train-card">
+                    <h3>Train B</h3>
+                    <p>Current State: <strong id="stateB">S0 - WAITING</strong></p>
+                    <p>Signal: <strong id="signalB" class="red">RED</strong></p>
+                    <button onclick="requestRoute('B')">Request Route</button>
+                    <button onclick="moveTrain('B')">Move Train</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Automatic Train Scheduler</h2>
+            <label for="speed">Movement Interval</label>
+            <input type="range" id="speed" min="1" max="5" value="2">
+            <p><span id="speedValue">2</span> seconds</p>
+            <button id="autoButton" onclick="toggleAuto()">▶ Start Automatic Mode</button>
+        </section>
+
+        <section class="panel safety-panel">
+            <h2>Emergency Controls</h2>
+            <button class="emergency" id="emergencyButton" aria-pressed="false" onclick="emergencyStop()">🛑 EMERGENCY STOP</button>
+            <button class="reset" onclick="resetSystem()">Reset Simulation</button>
+        </section>
+
+        <section class="panel">
+            <h2>Finite State Machine (DFA)</h2>
+            <div id="dfaDisplay">Both trains are waiting at S0</div>
+        </section>
+
+        <section class="panel">
+            <h2>System Event Log</h2>
+            <div id="log" class="log"></div>
+        </section>
+    </main>
+
+    <footer>
+        SmartRail Academic Simulation | Educational use only — not for real railway control
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
